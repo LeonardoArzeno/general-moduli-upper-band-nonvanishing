@@ -1,6 +1,7 @@
 # Improving the 3/8-, 5/13-, and 2/5-Bounds for Central Non-Vanishing of Dirichlet L-Functions Modulo General Conductors
 
-**Author:** Leonardo Arzeno ([ORCID: 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))
+**Author:** Leonardo Arzeno ([ORCID: 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
+**Zenodo Preprint (v1.0.0):** [doi:10.5281/zenodo.25549202](https://doi.org/10.5281/zenodo.25549202) (Concept DOI: [10.5281/zenodo.25549201](https://doi.org/10.5281/zenodo.25549201))
 
 ## Main Results
 
