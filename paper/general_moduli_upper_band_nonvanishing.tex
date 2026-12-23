@@ -1,0 +1,643 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[margin=2.45cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\e}{e}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Kl}{\operatorname{Kl}_2}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+
+\title[Central Non-Vanishing Modulo General Conductors]{Improving the \texorpdfstring{$3/8$}{3/8}-, \texorpdfstring{$5/13$}{5/13}-, and \texorpdfstring{$2/5$}{2/5}-Bounds for Central Non-Vanishing of Dirichlet \texorpdfstring{$L$}{L}-Functions Modulo General Conductors}
+
+\author{Leonardo Arzeno}
+\address{Independent Researcher, Brazil}
+\email{leonardo@3xa.com.br}
+\urladdr{https://orcid.org/0009-0006-0536-4673}
+
+\subjclass[2020]{Primary 11M06, 11M20; Secondary 11L05, 11N36}
+\keywords{Dirichlet $L$-functions, central non-vanishing, general moduli, three-piece mollifier, Schatten norm, Kloosterman sums}
+\date{December 22, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Durkan and Pearce-Crump (\texttt{arXiv:2609.06167v3}) recently proved that for every sufficiently large admissible conductor $q \not\equiv 2 \pmod{4}$, at least $3/8 - \ep$ of primitive Dirichlet characters $\chi \pmod q$ satisfy $L(\tfrac12,\chi) \neq 0$, improving the $7/19 - \ep$ bound of Qin--Wu; they also established $5/13 - \ep$ whenever the powerful part satisfies $P(q) \le q^{1/2}$ (including all squarefree $q$ and density~$1$ of moduli) as well as for almost all $p^2$ and $mp^2$, and $2/5 - \ep$ when $P(q)$ has a divisor near $q^{1/3}$.
+
+Building on Sections~8--10 of Durkan--Pearce-Crump's preprint, the unbalanced upper-band optimality mechanism of \v{C}ech--Matom\"aki, and the decoupled upper-band third piece introduced by the author for prime moduli, we improve all four proportions simultaneously. Specifically, for every sufficiently large admissible $q \not\equiv 2 \pmod{4}$ and each nonempty parity class $\mathcal{X}^*(q;j)$ ($j \in \{0,1\}$), we prove
+\[
+  \kappa_j(q) \ge \frac{743199}{1980064} - \ep = \frac{3}{8} + \frac{675}{1980064} - \ep > 0.375340
+\]
+with linear weights, and
+\[
+  \kappa_j(q) \ge \frac{1187024556659167399}{3161865267962841389} - \ep > 0.375419
+\]
+with a quadratic long-channel polynomial (gaining more than $4.19 \times 10^{-4}$ over $3/8$, $18.8\times$ the prime-modulus gain over $5/13$). We further improve the squarefree, density-one ($P(q) \le q^{1/2}$), and almost-all $p^2, mp^2$ bounds from $5/13$ to $2393605/6223013 - \ep = 5/13 + 1800/80899169 - \ep$, and the $s \approx q^{1/3}$ bound (including $q = rp^2$ with $p^{4-\eta} \le r \le p^{4+\eta}$) from $2/5$ to $495767755631/1239400949417 - \ep > 0.4000059$.
+
+Three new ingredients drive the general-modulus improvement: (i) redistributing the two-piece lengths in operator-norm regimes to the extreme asymmetry $(\theta_1,\theta_2) = (\tfrac{1}{10}-\rho,\tfrac12-\rho)$ (or $(\tfrac16-\rho,\tfrac12-\rho)$), turning $|\theta_2-\theta_1|$ into an active upper band of width $1/4$ and multiplying the gain by $38\times$; (ii) a short-column ($V < p$) refinement of Durkan--Pearce-Crump's Schatten $S^4$ bound modulo $p^2$ (Proposition~9.4 of~\cite{DPC26}) that saves a full factor $V/p$ via Hensel injectivity of residue fibres; and (iii) an elementary four-case decomposition of $P(q)$ permitting independent divisor choices for the two twisted cross moments, together with Mellin decoupling, a general-modulus primitive-character large-ratio lemma, and composite Euler-factor cancellation. All combinatorial, exponent-slack, and exact rational Gram/Cauchy--Schwarz steps are independently verified in Python and formally certified in Lean~4 with zero \texttt{sorry}; the analytic moment estimates inherit their reliance on Sections~8--10 of~\cite{DPC26}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $q \not\equiv 2 \pmod{4}$ be an admissible conductor, let $\mathcal{X}^*(q)$ denote the set of primitive Dirichlet characters modulo $q$ of cardinality $\varphi^*(q)$, and for $j \in \{0,1\}$ let $\mathcal{X}^*(q;j) = \{\chi \in \mathcal{X}^*(q) : \chi(-1) = (-1)^j\}$. Put
+\[
+  \kappa(q) = \frac{1}{\varphi^*(q)} \#\{\chi \in \mathcal{X}^*(q) : L(\tfrac12,\chi) \neq 0\},
+  \qquad
+  \kappa_j(q) = \frac{1}{\#\mathcal{X}^*(q;j)} \#\{\chi \in \mathcal{X}^*(q;j) : L(\tfrac12,\chi) \neq 0\}
+\]
+whenever $\mathcal{X}^*(q;j)$ is nonempty. Chowla's conjecture predicts $\kappa(q) = 1$ for all admissible $q$.
+
+Over the past three decades, unconditional lower bounds on $\kappa(q)$ progressed from Balasubramanian--Murty~\cite{BM92} ($0.04$, primes), Iwaniec--Sarnak~\cite{IS99} and Michel--VanderKam~\cite{MV00} ($1/3 - \ep$, general $q$), Bui~\cite{Bui12} ($0.3411 - \ep$, general $q$), Khan--Ngo~\cite{KN16} ($3/8 - \ep$, primes), Khan--Mili\'cevi\'c--Ngo~\cite{KMN22} ($5/13 - \ep$, primes), Leung~\cite{Leu25} ($0.359$, smooth squarefree $q$), and Qin--Wu~\cite{QW25} ($7/19 - \ep$, general $q$), culminating in the recent work of Durkan and Pearce-Crump~\cite{DPC26} (October 2026), who established four sharp records for general and structured composite conductors using the Michel--VanderKam two-piece mollifier:
+\begin{enumerate}
+  \item $\kappa_j(q) \ge 3/8 - \ep$ for every sufficiently large admissible $q \not\equiv 2 \pmod{4}$ (\cite[Theorem~1]{DPC26});
+  \item $\kappa(q) \ge 5/13 - \ep$ for every sufficiently large admissible $q$ whose powerful part $P(q) = \prod_{p^\nu \Vert q,\ \nu \ge 2} p^\nu$ satisfies $P(q) \le q^{1/2}$, including all squarefree $q$ and all but $O_\ep(X^{3/4})$ moduli $q \le X$ (\cite[Theorems~2 and~3]{DPC26});
+  \item $\kappa(q) \ge 2/5 - \ep$ whenever $P(q)$ has a divisor $s \in [q^{1/3-\eta}, q^{1/3+\eta}]$, in particular for $q = rp^2$ with $p^{4-\eta} \le r \le p^{4+\eta}$ (\cite[Theorem~4 and Corollary~9.9]{DPC26});
+  \item $\kappa(q) \ge 5/13 - \ep$ for almost all $q = p^2$ and $q = mp^2$ (with $O_\ep(X^{1-\xi_1}/\log X)$ exceptional primes), and $\kappa(rp^2) \ge (2a+5)/(6a+13) - \ep$ for almost all $p$ and all odd squarefree $r \le p^a$, $0 \le a < 1$ (\cite[Theorems~5--7]{DPC26}).
+\end{enumerate}
+
+Meanwhile, \v{C}ech and Matom\"aki~\cite{CM25} proved that in the \emph{balanced} Michel--VanderKam setting ($\theta_1 = \theta_2$) no Bui-type third piece can improve the proportion, while showing in \cite[\S10]{CM25} that in an \emph{unbalanced} setting ($\theta_1 > \theta_2$) adding a third piece supported on the upper band $(q^{\theta_2}, q^{\theta_1}]$ yields a strictly positive Schur-complement residual---leaving open the fixed-modulus twisted cross-moment error term. For prime moduli $p$, the author resolved this fixed-prime error term in~\cite{Arz26c} by introducing a decoupled upper-band third piece $\psi_{\mathrm{up}}(\chi)$ supported on primes $\ell \in (p^{1/4+\eta}, p^{3/8-\eta}]$ with $s \le p^{3/8}/\ell$, improving the $5/13$-bound for primes to $2393605/6223013 - \ep = 5/13 + 1800/80899169 - \ep$.
+
+In this paper we show that the combination of Durkan--Pearce-Crump's bilinear operator framework~\cite{DPC26} with three new structural ideas improves \emph{all four} proportions of~\cite{DPC26}---including the global $3/8$-bound for every admissible conductor $q \not\equiv 2 \pmod{4}$---with a gain over $3/8$ that is $18.8\times$ larger than the prime-modulus gain over $5/13$.
+
+\subsection{Main results}
+
+\begin{theorem}[Breaking $3/8$ for every admissible conductor]\label{thm:allq}
+Let $\ep > 0$. For every sufficiently large admissible integer $q \not\equiv 2 \pmod{4}$ and each $j \in \{0,1\}$ with $\mathcal{X}^*(q;j) \neq \emptyset$:
+\begin{enumerate}
+  \item[(i)] With linear weights on the two Michel--VanderKam pieces ($\delta = \frac{1}{200}$, $\theta_3 = \frac{17}{50}$),
+  \[
+    \kappa_j(q) \ge \frac{743199}{1980064} - \ep = \frac{3}{8} + \frac{675}{1980064} - \ep = 0.37534089\ldots - \ep.
+  \]
+  \item[(ii)] With a quadratic polynomial $P_{\mathrm{long}}(x) = \frac{33}{32}x - \frac{1}{32}x^2$ on the long piece ($\delta = \frac{1}{400}$, $\theta_3 = \frac{69}{200}$),
+  \[
+    \kappa_j(q) \ge \frac{1187024556659167399}{3161865267962841389} - \ep = \frac{3}{8} + \frac{10600649384815025}{25294922143702731112} - \ep = 0.37541908\ldots - \ep.
+  \]
+\end{enumerate}
+In particular, $\kappa(q) \ge 0.375419 - \ep$ for every sufficiently large $q \not\equiv 2 \pmod{4}$.
+\end{theorem}
+
+\begin{theorem}[Breaking $5/13$ for squarefree and density-one conductors]\label{thm:density-one}
+Let $\ep > 0$. Every sufficiently large admissible conductor $q$ with $P(q) \le q^{1/2}$ (in particular every sufficiently large squarefree admissible $q$) satisfies, for each nonempty parity class $j \in \{0,1\}$,
+\[
+  \kappa_j(q) \ge \frac{82915}{215567} - \ep = \frac{5}{13} + \frac{60}{2802371} - \ep
+\]
+with linear weights, and
+\[
+  \kappa_j(q) \ge \frac{2393605}{6223013} - \ep = \frac{5}{13} + \frac{1800}{80899169} - \ep = 0.38463763\ldots - \ep
+\]
+with a quadratic long-channel polynomial. Consequently, for all $X \ge 2$,
+\[
+  \#\left\{q \le X : q \not\equiv 2 \pmod{4},\ \kappa(q) < \frac{2393605}{6223013} - \ep\right\} \ll_\ep X^{3/4}.
+\]
+\end{theorem}
+
+\begin{theorem}[Breaking $2/5$ when $P(q)$ has a divisor near $q^{1/3}$]\label{thm:two-fifths}
+For every $\ep > 0$ there exists $\eta > 0$ such that every sufficiently large admissible conductor $q$ whose powerful part $P(q)$ has a divisor $s$ with $q^{1/3-\eta} \le s \le q^{1/3+\eta}$ (in particular $q = rp^2$ with $p$ odd prime, $r$ odd squarefree, $p \nmid r$, and $p^{4-\eta} \le r \le p^{4+\eta}$) satisfies, for each nonempty parity class $j \in \{0,1\}$,
+\begin{enumerate}
+  \item[(i)] With linear weights ($(\theta_1,\theta_2,\theta_3) = (\frac16,\frac12,\frac14)$),
+  \[
+    \kappa_j(q) \ge \frac{123935}{309833} - \ep = \frac{2}{5} + \frac{9}{1549165} - \ep = 0.40000580\ldots - \ep.
+  \]
+  \item[(ii)] With $P_{\mathrm{long}}(x) = \frac{401}{400}x - \frac{1}{400}x^2$,
+  \[
+    \kappa_j(q) \ge \frac{495767755631}{1239400949417} - \ep = \frac{2}{5} + \frac{36879321}{6197004747085} - \ep = 0.40000595\ldots - \ep.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Prime squares, fixed multiples, and hybrid $rp^2$ conductors]\label{thm:hybrid}
+Let $\ep > 0$.
+\begin{enumerate}
+  \item[(i)] For any fixed $m \ge 1$ with $m \not\equiv 2 \pmod{4}$, there exist $\xi_1 > 0$ and a set of primes $\mathcal{E}$ with $\#\{p \le X : p \in \mathcal{E}\} \ll_{m,\ep} X^{1-\xi_1}/\log X$ such that every sufficiently large $p \notin \mathcal{E}$ satisfies $\kappa_j(mp^2) \ge \frac{2393605}{6223013} - \ep$ for both $j \in \{0,1\}$.
+  \item[(ii)] Fix $0 \le a < 1$. There exist $\xi_1 > 0$, an explicit rational constant $\Delta(a) > 0$, and a set of primes $\mathcal{E}$ with $\#\{p \le X : p \in \mathcal{E}\} \ll_{a,\ep} X^{1-\xi_1}/\log X$ such that for every sufficiently large odd prime $p \notin \mathcal{E}$ and every odd squarefree $r \le p^a$ with $p \nmid r$,
+  \[
+    \kappa_j(rp^2) \ge \frac{2a+5}{6a+13} + \Delta(a) - \ep.
+  \]
+  In particular, at $a = \frac12$ (where $(2a+5)/(6a+13) = 3/8$), linear weights yield $\kappa_j(rp^2) \ge \frac{667}{1778} - \ep = \frac{3}{8} + \frac{1}{7112} - \ep = 0.37514060\ldots - \ep$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Dependency on~\cite{DPC26}]\label{rem:dpc-status}
+All references to Durkan--Pearce-Crump~\cite{DPC26} follow the numbering of \texttt{arXiv:2609.06167v3} (October~26, 2026). As noted by those authors in their \emph{Declaration on the use of AI}, Sections~8, 9, and~10 of~\cite{DPC26} were developed and written with AI assistance. Because Theorems~\ref{thm:allq}--\ref{thm:hybrid} invoke the fourth-moment, reciprocal factorable, and $p^2$ short-root-difference bounds established in Sections~8--10 of~\cite{DPC26} (specifically Propositions~8.6--8.7, Proposition~9.1, Lemma~9.3, Proposition~9.6, and Proposition~10.3), our results inherit the verification status of those sections.
+\end{remark}
+
+\begin{remark}[Numerical variational ceiling]\label{rem:variational}
+The proved bounds in Theorems~\ref{thm:allq}--\ref{thm:hybrid} use explicit low-degree polynomials for $P_{\mathrm{long}}(x)$ and the quadratic bell $f(u) = (u - \theta_{\mathrm{short}})(\theta_3 - u)$. Optimizing $P_{\mathrm{long}} \in C^1([0,1])$ and $f \in L^2([\theta_{\mathrm{short}}, \theta_3])$ numerically via both $80$-node Gauss--Legendre quadrature and $48$-node piecewise-linear finite elements (agreeing to $< 1.1 \times 10^{-8}$) yields the approximate one-piece upper-band ceilings $0.37543598$ ($\theta_3 = \frac{17}{50}$), $0.37546773$ ($\theta_3 = \frac{69}{200}$), $0.37550104$ ($\theta_3 \to \frac{7}{20}$), and $0.40000657$ (Theorem~\ref{thm:two-fifths}, $\theta_3 = \frac14$). Thus Theorem~\ref{thm:allq}(ii) captures roughly $90\%$ of the full smooth variational gain over $3/8$ at $\theta_3 = \frac{69}{200}$. These variational values are purely numerical and do not enter the proofs of Theorems~\ref{thm:allq}--\ref{thm:hybrid}.
+\end{remark}
+
+\subsection{Why the gain over \texorpdfstring{$3/8$}{3/8} is \texorpdfstring{$18.8\times$}{18.8x} larger: the three new ingredients}
+
+A naive transfer of~\cite{Arz26c} to Durkan--Pearce-Crump's $3/8$ theorem fails at two points. First, in~\cite[Proposition~9.8]{DPC26} the two-piece lengths are chosen as $(\theta_1,\theta_2) = (\frac25-\rho, \frac15-\rho)$. In the twisted cross moment with $\psi_{\mathrm{up}}(\chi)$, replacing $m_1$ by $(\ell, s)$ moves the prime $\ell = q^\lambda$ into the row variable $u = kn_2\ell$ and shrinks the column variable $v = sm_2$ to length $V_{\mathrm{new}} = q^{\theta_3+\theta_2-\lambda}$. In the reciprocal factorable estimate~\cite[Proposition~9.1]{DPC26}, the diagonal term $V_{\mathrm{new}}^{-1/2} s^{1/2}$ then demands $\lambda + w + \theta_3 + \theta_2 < 1$, which collapses to $\theta_3 < \frac25 - \frac{w}{2}$ and leaves \emph{zero} room above $\frac15$ when $w = \frac25$. Second, in the large-prime regime $p = q^a > q^{2/5}$, rounding $|Y| \le 2V_{\mathrm{new}}$ up to $pH_2 = p$ in~\cite[Proposition~9.4]{DPC26} wastes a factor $p/V_{\mathrm{new}}$ and pushes the Schatten $S^4$ exponent above zero.
+
+Three structural ideas overcome both obstructions and amplify the gain by $38\times$:
+\begin{enumerate}
+  \item \textbf{Extreme-asymmetry redistribution.} In the operator-norm regimes of~\cite[\S9]{DPC26} (specifically \cite[Proposition~9.6 and Lemma~9.7]{DPC26}), all bilinear bounds depend only on $z = \theta_1 + \theta_2$ (together with $0 < \theta_1,\theta_2 < \frac12$ and $2\theta_1 + \theta_2 < 1$). Durkan and Pearce-Crump already used an asymmetric split $(\frac14, \frac{5}{12})$ in~\cite[Corollary~9.9]{DPC26} to keep $2\theta_1 + \theta_2 < 1$ when $z = \frac23$; here we exploit this freedom deliberately to maximise the upper-band width. While $(\frac25,\frac15)$ and $(\frac{1}{10},\frac12)$ give the identical two-piece proportion $3/8$, switching to $(\theta_1,\theta_2) = (\frac{1}{10}-\rho, \frac12-\rho)$ improves $2\theta_1 + \theta_2$ from $1-3\rho$ to $\frac{7}{10}-3\rho$ and widens the active upper band (now placed on the twisted channel $\widetilde{\psi}_{\mathrm{up}}(\chi) = \overline{\epsilon_\chi}\psi_{\mathrm{up}}(\overline{\chi})$) from $(\frac15, \frac3{10}]$ (width $0.10$) to $(\frac{1}{10}, \frac{7}{20}]$ (width $0.25$). Because the Schur residual scales as $(\theta_3 - \theta_{\mathrm{short}})^4$, this widens the gain from $+1.107 \times 10^{-5}$ to $+4.191 \times 10^{-4}$---a $38\times$ boost. The same redistribution $(\frac16-\rho, \frac12-\rho)$ unlocks $\theta_3 = \frac14 - \rho > \frac16$ for Theorem~\ref{thm:two-fifths} ($> 2/5$).
+  \item \textbf{Short-column ($V < p$) Schatten $S^4$ refinement.} For the twisted cross moment $\mathcal{M}_{13}$, $V_{\mathrm{new}} \le q^{\theta_3} < q^{7/20} \ll q^{2/5-\delta} \le p$. Distinct integers in $[1,V_{\mathrm{new}}]$ are distinct modulo $p$, so by Hensel's lemma every residue fibre of $Y \pmod p$ has size at most~$1$ and $|Y| \le 2V_{\mathrm{new}}$. Retaining $|Y| \le 2V_{\mathrm{new}}$ inside~\cite[Proposition~9.4]{DPC26} (using Durkan--Pearce-Crump's Lemma~9.3 verbatim) replaces $p^3 H_1 H_2^2 + p^3 H_2 H_1^2 + p^{7/2} H_2 H_1^{3/2}$ by $V_{\mathrm{new}}(p^2 H_1 + p^2 H_1^2 + p^{5/2} H_1^{3/2})$, saving a full factor $V_{\mathrm{new}}/p$ and admitting $\theta_3 < \frac{7}{20} - \delta$ uniformly for all $a \in [\frac25 - \delta, \frac12]$.
+  \item \textbf{Exhaustive four-case decomposition of $P(q)$ and independent divisor selection.} Any conductor $q$ with $P(q) > q^{3/5-4\delta}$, no divisor in $[q^{1/5+\delta}, q^{2/5-\delta}]$, and no prime factor $> q^{2/5-\delta}$ must possess a prime $p_1 \mid P(q)$ in $(q^{1/5-2\delta}, q^{1/5+\delta})$ together with $p_1^2 \mid P(q)$ (Lemma~\ref{lem:four-case}). The two twisted cross moments $\mathcal{M}_{12}$ and $\mathcal{M}_{13}$ are estimated separately: $\mathcal{M}_{12}$ chooses $s_{12} \in \{p_1, p_1^2\}$ (where $\max(f(w_1), f(2w_1)) \ge \frac35$), while $\mathcal{M}_{13}$ always uses $s_{13} = p_1$ in the unswapped factorable estimate~\cite[Proposition~9.1]{DPC26}, which permits $\theta_3 < \frac{7}{20} - \frac{\delta}{2}$.
+\end{enumerate}
+
+\section{The Decoupled Upper-Band Three-Piece Mollifier}\label{sec:mollifier}
+
+Fix a parity $j \in \{0,1\}$ with $\mathcal{X}^*(q;j) \neq \emptyset$. For $\chi \in \mathcal{X}^*(q;j)$, let $\tau_\chi = \sum_{a \bmod q} \chi(a) \e(a/q)$ and $\epsilon_\chi = \tau_\chi / (i^j \sqrt q)$, so $|\epsilon_\chi| = 1$ and the functional equation reads $L(\frac12,\chi)\overline{\epsilon_\chi} = L(\frac12,\overline{\chi})$.
+
+Given admissible lengths $0 < \theta_{\mathrm{short}} < \theta_3 \le \theta_{\mathrm{long}} < \frac12$, smooth polynomials $P_{\mathrm{long}}, P_{\mathrm{short}}$ with $P_{\mathrm{long}}(0) = P_{\mathrm{short}}(0) = 0$ and $P_{\mathrm{long}}(1) = P_{\mathrm{short}}(1) = 1$, a continuous profile $f : [\theta_{\mathrm{short}}, \theta_3] \to \R$ vanishing at $\theta_3$, and a small cutoff parameter $\eta > 0$, define the three building blocks:
+\begin{align}
+  M_{\mathrm{long}}(\chi) &= \sum_{\substack{m \le q^{\theta_{\mathrm{long}}} \\ (m,q)=1}} \frac{\mu(m) P_{\mathrm{long}}\!\left(\frac{\log(q^{\theta_{\mathrm{long}}}/m)}{\theta_{\mathrm{long}}\log q}\right)\chi(m)}{\sqrt m}, \label{eq:Mlong}\\
+  M_{\mathrm{short}}(\chi) &= \sum_{\substack{m \le q^{\theta_{\mathrm{short}}} \\ (m,q)=1}} \frac{\mu(m) P_{\mathrm{short}}\!\left(\frac{\log(q^{\theta_{\mathrm{short}}}/m)}{\theta_{\mathrm{short}}\log q}\right)\chi(m)}{\sqrt m}, \label{eq:Mshort}\\
+  \psi_{\mathrm{up}}(\chi) &= \frac{1}{\log q} \sum_{\substack{q^{\theta_{\mathrm{short}}+\eta} < \ell \le q^{\theta_3-\eta} \\ \ell\text{ prime},\ (\ell,q)=1}} \frac{\log \ell}{\sqrt \ell}\, f\!\left(\frac{\log \ell}{\log q}\right) \overline{\chi}(\ell) \sum_{\substack{s \le q^{\theta_3}/\ell \\ (s,q\ell)=1}} \frac{\mu(s) Q[s;\ell]\chi(s)}{\sqrt s}, \label{eq:psiup}
+\end{align}
+where $Q[s;\ell] = 1 - \frac{\log s}{\log(q^{\theta_3}/\ell)}$. Notice that by conjugation symmetry $\chi \mapsto \overline{\chi}$ on $\mathcal{X}^*(q;j)$ and $L(\frac12,\chi)\overline{\epsilon_\chi} = L(\frac12,\overline{\chi})$, the two mirror orientations
+\begin{align}
+  M^{(A)}(\chi) &= c_1 M_{\mathrm{long}}(\chi) + c_2 \overline{\epsilon_\chi} M_{\mathrm{short}}(\overline{\chi}) + c_3 \psi_{\mathrm{up}}(\chi), \label{eq:MA}\\
+  M^{(B)}(\chi) &= c_1 \overline{\epsilon_\chi} M_{\mathrm{long}}(\overline{\chi}) + c_2 M_{\mathrm{short}}(\chi) + c_3 \overline{\epsilon_\chi} \psi_{\mathrm{up}}(\overline{\chi}) \label{eq:MB}
+\end{align}
+have identical first and second mollified moments over $\mathcal{X}^*(q;j)$. We use $M^{(A)}$ in the quartic-Kloosterman regimes (Theorems~\ref{thm:density-one} and~\ref{thm:hybrid}, where $\theta_1 = \theta_{\mathrm{long}} > \theta_2 = \theta_{\mathrm{short}}$), and $M^{(B)}$ in the operator-norm regimes (Theorems~\ref{thm:allq} and~\ref{thm:two-fifths}, where $\theta_1 = \theta_{\mathrm{short}} < \theta_2 = \theta_{\mathrm{long}}$).
+
+For any real weights $c = (c_1,c_2,c_3)^T$, write
+\[
+  \mathcal{M}_1^{(j)}(q) = \frac{2}{\varphi^*(q)} \sum_{\chi \in \mathcal{X}^*(q;j)} L(\tfrac12,\chi) M(\chi),
+  \qquad
+  \mathcal{M}_2^{(j)}(q) = \frac{2}{\varphi^*(q)} \sum_{\chi \in \mathcal{X}^*(q;j)} |L(\tfrac12,\chi) M(\chi)|^2.
+\]
+By Cauchy--Schwarz and~\cite[Lemma~3.2]{DPC26} ($\#\mathcal{X}^*(q;j) = \frac12\varphi^*(q) + O(1)$), if $\mathcal{M}_1^{(j)}(q) = b^T c + o(1)$ and $\mathcal{M}_2^{(j)}(q) = c^T G c + o(1)$ with $G$ symmetric positive definite, then choosing $c = G^{-1} b$ gives
+\begin{equation}\label{eq:CS}
+  \kappa_j(q) \ge b^T G^{-1} b - o(1).
+\end{equation}
+
+\section{Untwisted Moments, Composite Euler Cancellation, and Exact Gram Entries}\label{sec:untwisted}
+
+In this section we evaluate all untwisted moments for general composite $q \not\equiv 2 \pmod{4}$ and both parities $j \in \{0,1\}$, checking explicitly that all Euler factors over primes $p \mid q$ cancel to $1 + O((\log\log q)^2/\log q)$.
+
+\begin{lemma}[Both-parity Bui diagonal extraction for general $q$]\label{lem:bui-parity}
+Let $q \not\equiv 2 \pmod{4}$, $j \in \{0,1\}$, and $0 < \theta_{\mathrm{short}} < \theta_3 \le \theta_{\mathrm{long}} < \frac12$ with $\theta_{\mathrm{long}} + \theta_3 < 1$. Put $b_3 = \int_{\theta_{\mathrm{short}}}^{\theta_3} f(u)\,du$. Then, uniformly as $q \to \infty$ followed by $\eta \to 0^+$:
+\begin{align}
+  \frac{2}{\varphi^*(q)} \sum_{\chi \in \mathcal{X}^*(q;j)} L(\tfrac12,\chi)\psi_{\mathrm{up}}(\chi) &= b_3 + o(1), \label{eq:b3}\\
+  \frac{2}{\varphi^*(q)} \sum_{\chi \in \mathcal{X}^*(q;j)} |L(\tfrac12,\chi)|^2 M_{\mathrm{long}}(\chi)\overline{\psi_{\mathrm{up}}(\chi)} &= \mathcal{G}_{13} + o(1), \label{eq:G13}\\
+  \frac{2}{\varphi^*(q)} \sum_{\chi \in \mathcal{X}^*(q;j)} |L(\tfrac12,\chi)|^2 |\psi_{\mathrm{up}}(\chi)|^2 &= \mathcal{G}_{33} + o(1), \label{eq:G33}
+\end{align}
+where
+\begin{align}
+  \mathcal{G}_{13} &= \int_{\theta_{\mathrm{short}}}^{\theta_3} f(u) \left(1 + \frac{1-u}{\theta_{\mathrm{long}}(\theta_3 - u)} \int_0^{\theta_3 - u} P_{\mathrm{long}}'\!\left(1 - \frac{t}{\theta_{\mathrm{long}}}\right) dt\right) du, \label{eq:G13-val}\\
+  \mathcal{G}_{33} &= \int_{\theta_{\mathrm{short}}}^{\theta_3} u f(u)^2 \left(1 + \frac{1}{\theta_3 - u}\right) du + 2 \int_{\theta_{\mathrm{short}}}^{\theta_3}\!\!\int_{u_1}^{\theta_3} f(u_1)f(u_2) \left(1 + \frac{1 - u_1 - u_2}{\theta_3 - u_1}\right) du_2\,du_1. \label{eq:G33-val}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For the first moment~\eqref{eq:b3}, use the single-$L$ approximate functional equation for parity $j$ as in~\cite[\S4]{DPC26} and primitive orthogonality~\cite[Lemma~4.2]{DPC26}. Since $\ell > q^{\theta_{\mathrm{short}}+\eta}$ is prime and $(s,q\ell) = 1$, the diagonal equation $ns = \ell$ forces $s = 1$ and $n = \ell$ identically; the off-diagonal error is $O((q^{\theta_3} q)^{1/2+\ep}/\varphi^*(q)) = O(q^{(\theta_3-1)/2+\ep})$ by~\cite[Lemma~3.3]{Bui12}. Since at most $1/\theta_{\mathrm{short}}$ primes $\ell > q^{\theta_{\mathrm{short}}}$ can divide $q$, removing $(\ell,q) = 1$ changes the prime sum by $O(q^{-\theta_{\mathrm{short}}}\log q)$, and the Prime Number Theorem yields $b_3 + O(\eta + (\log q)^{-1})$.
+
+For~\eqref{eq:G13} and~\eqref{eq:G33}, insert $|L(\frac12,\chi)|^2 = 2\sum_{n_1,n_2 \ge 1} \frac{\chi(n_1)\overline{\chi}(n_2)}{\sqrt{n_1n_2}} V_j(n_1n_2/q)$ from~\cite[\S4]{DPC26} (whose Mellin transform $\Gamma(w/2 + (2j+1)/4)^2 / \Gamma((2j+1)/4)^2 \cdot \pi^{-w} w^{-1}$ has residue~$1$ at $w=0$ and rapid vertical decay for both parities $j \in \{0,1\}$). By~\cite[Lemma~4.2]{DPC26} and the off-diagonal bound of~\cite[Lemma~3.5]{Bui12} (which uses only $|V_j(x)| \ll (1+x)^{-1}$ and applies verbatim to both signs $\delta = \pm 1$ and both parities $j \in \{0,1\}$), the non-diagonal terms $n_1 m_1 \ell \neq n_2 s$ in~\eqref{eq:G13} contribute
+\[
+  O_\ep\!\left(\frac{(q^{\theta_{\mathrm{long}}} q^{\theta_3} q)^{1/2+\ep}}{\varphi^*(q)}\right) = O_\ep\!\left(q^{(\theta_{\mathrm{long}} + \theta_3 - 1)/2 + \ep}\right) = O(q^{-\eta_0}),
+\]
+since $\theta_{\mathrm{long}} + \theta_3 < 1$; similarly the off-diagonal terms in~\eqref{eq:G33} contribute $O_\ep(q^{\theta_3 - 1/2 + \ep}) = O(q^{-\eta_0})$.
+
+It remains to verify composite-modulus Euler cancellation on the diagonals. In~\eqref{eq:G13}, for each prime $\ell \in (q^{\theta_{\mathrm{short}}+\eta}, q^{\theta_3-\eta}]$ with $(\ell,q) = 1$, the condition $(s, q\ell) = 1$ forces $\ell \mid n_2$ in $n_1 m_1 \ell = n_2 s$; writing $n_2 = \ell n_2'$ yields $n_1 m_1 = n_2' s$ with $(n_1 m_1 n_2', q) = 1$ and $(s, q\ell) = 1$. Restricting $s$ to $(s,\ell) = 1$ alters the local Euler factor at the single prime $\ell$ by $1 + O(\ell^{-1}) = 1 + O(q^{-\theta_{\mathrm{short}}})$. For $n_1 m_1 = n_2' s$ with $(n_1 m_1 n_2' s, q) = 1$, Mellin inversion of $V_j(\ell n_1 n_2'/q)$, $P_{\mathrm{long}}[m_1]$, and $Q[s;\ell]$ produces the Dirichlet series
+\[
+  \sum_{\substack{n_1 m_1 = n_2' s \\ (n_1 m_1 n_2' s, q) = 1}} \frac{\mu(m_1)\mu(s)}{n_1^{1/2+w}(n_2')^{1/2+w} m_1^{1/2+z_1} s^{1/2+z_2}}
+  = A_0(w,z_1,z_2) H_q(w,z_1,z_2) \frac{\zeta(1+2w)\zeta(1+z_1+z_2)}{\zeta(1+w+z_1)\zeta(1+w+z_2)},
+\]
+where $A_0(w,z_1,z_2)$ is an absolutely convergent Euler product over all primes with $A_0(0,0,0) = 1$, and
+\[
+  H_q(w,z_1,z_2) = \prod_{p \mid q} \frac{(1 - p^{-1-w-z_1})(1 - p^{-1-w-z_2})}{(1 - p^{-1-2w})(1 - p^{-1-z_1-z_2})}.
+\]
+Crucially, $H_q(0,0,0) = 1$ identically, and its first partial derivatives vanish identically at the origin:
+\begin{align*}
+  \left.\frac{\partial \log H_q}{\partial z_1}\right|_0
+  = \left.\frac{\partial \log H_q}{\partial z_2}\right|_0
+  &= \sum_{p \mid q}\frac{\log p}{p-1} - \sum_{p \mid q}\frac{\log p}{p-1} = 0, \\
+  \left.\frac{\partial \log H_q}{\partial w}\right|_0
+  &= 2\sum_{p \mid q}\frac{\log p}{p-1} - 2\sum_{p \mid q}\frac{\log p}{p-1} = 0.
+\end{align*}
+Moreover, every second partial derivative of $\log H_q$ at $(0,0,0)$ is bounded in magnitude by $O(\sum_{p \mid q} \frac{(\log p)^2}{p}) \ll (\log\log q)^2$ uniformly over all integers $q$ (with the worst case attained at primorials $q = \prod_{p \le \log q} p$). Shifting contours to $|w|, |z_1|, |z_2| \asymp (\log q)^{-1}$ as in~\cite[\S5]{Bui12} (note that $Q(0) = 0$ gives double poles $z_1^{-2}, z_2^{-2}$ with absolute vertical convergence), replacing $H_q(w,z_1,z_2)$ by $1$ incurs an error $O((\log\log q)^2 / (\log q)^2) = o(1)$, while the leading residue evaluation of $\frac{(w+z_1)(w+z_2)}{2w^2(z_1+z_2)}$ via $(z_1+z_2)^{-1} = \int_0^\infty e^{-t(z_1+z_2)} dt$ yields~\eqref{eq:G13-val} (with error $O(\eta + \frac{\log\log q}{\log q})$ uniformly in $q$).
+
+In~\eqref{eq:G33}, the diagonal $n_1 \ell_1 s_2 = n_2 \ell_2 s_1$ splits into $\ell_1 = \ell_2 = \ell$ (giving $n_1 s_2 = n_2 s_1$ with $(s_1 s_2, \ell) = 1$, weight $V_j(n_1n_2/q)$ with $X = q$, and Prime Number Theorem weight $\frac{(\log\ell)^2}{\ell(\log q)^2} f(u)^2 \leadsto u f(u)^2\,du$) and $\ell_1 \neq \ell_2$. In the latter case, $(s_1,\ell_1) = (s_2,\ell_2) = 1$; any subcase with $\ell_1 \mid s_2$ forces $\ell_1^2 \mid n_2$, contributing $O(\sum_{\ell_1} \ell_1^{-2}) = O(q^{-\theta_{\mathrm{short}}})$ (and symmetrically for $\ell_2 \mid s_1$), while the surviving terms have $n_1 = \ell_2 n_1', n_2 = \ell_1 n_2', n_1' s_2 = n_2' s_1$ with weight $V_j(\ell_1\ell_2 n_1'n_2'/q)$ ($X = q^{1-u_1-u_2}$). Both subdiagonals carry the same Euler factor $H_q(w,z_1,z_2)$ (up to $1 + O(q^{-\theta_{\mathrm{short}}})$ at $\ell_1,\ell_2$), yielding~\eqref{eq:G33-val} uniformly for all composite $q \not\equiv 2 \pmod{4}$.
+\end{proof}
+
+\begin{lemma}[Exact rational Gram entries and universal Schur residual]\label{lem:gram-universal}
+For $P_{\mathrm{long}}(x) = (1-\alpha)x + \alpha x^2$, $P_{\mathrm{short}}(x) = x$, and $f(u) = (u - \theta_{\mathrm{short}})(\theta_3 - u)$, the entries of the $3 \times 3$ Gram matrix $G$ and first-moment vector $b = (1,1,b_3)^T$ are
+\begin{align*}
+  \mathcal{G}_{11} &= 1 + \frac{1 + \alpha^2/3}{\theta_{\mathrm{long}}}, \qquad
+  \mathcal{G}_{22} = 1 + \frac{1}{\theta_{\mathrm{short}}}, \qquad
+  \mathcal{G}_{12} = 1, \qquad
+  b_3 = \frac{(\theta_3 - \theta_{\mathrm{short}})^3}{6}, \qquad
+  \mathcal{G}_{23} = 2 b_3, \\
+  \mathcal{G}_{13} &= \int_{\theta_{\mathrm{short}}}^{\theta_3} f(u)\left(1 + (1-u)\left(\frac{1+\alpha}{\theta_{\mathrm{long}}} - \frac{\alpha(\theta_3-u)}{\theta_{\mathrm{long}}^2}\right)\right) du,
+\end{align*}
+with $\mathcal{G}_{33}$ given by~\eqref{eq:G33-val}. In the linear case $\alpha = 0$, the Schur-complement residual satisfies the exact identity
+\begin{equation}\label{eq:schur-residual}
+\begin{aligned}
+  r_3 := b_3 - (1,1)\begin{pmatrix}\mathcal{G}_{11} & 1 \\ 1 & \mathcal{G}_{22}\end{pmatrix}^{-1}\begin{pmatrix}\mathcal{G}_{13}\\ \mathcal{G}_{23}\end{pmatrix}
+  &= \frac{1}{1 + \theta_{\mathrm{long}} + \theta_{\mathrm{short}}} \int_{\theta_{\mathrm{short}}}^{\theta_3} f(u)(u - \theta_{\mathrm{short}})\,du \\
+  &= \frac{(\theta_3 - \theta_{\mathrm{short}})^4}{12(1 + \theta_{\mathrm{long}} + \theta_{\mathrm{short}})} > 0.
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Direct integration of~\eqref{eq:G13-val} with $P_{\mathrm{long}}'(x) = (1-\alpha) + 2\alpha x$ yields $\mathcal{G}_{13}$, while $\mathcal{G}_{11}, \mathcal{G}_{22}, \mathcal{G}_{12}$ follow from~\cite[Lemma~4.3]{DPC26} and~\cite[\S2.3]{Bui12}. For $\alpha = 0$, $G_{12}(\theta_{\mathrm{long}}, \theta_{\mathrm{short}})^T = (1 + \theta_{\mathrm{long}} + \theta_{\mathrm{short}})(1,1)^T$, so $(1,1)G_{12}^{-1} = (1+\theta_{\mathrm{long}}+\theta_{\mathrm{short}})^{-1}(\theta_{\mathrm{long}}, \theta_{\mathrm{short}})$. Substituting $\mathcal{G}_{13} = \int f(u)(1 + (1-u)/\theta_{\mathrm{long}})\,du$ and $\mathcal{G}_{23} = 2\int f(u)\,du$ collapses the numerator to $\int f(u)\bigl((1+\theta_{\mathrm{long}}+\theta_{\mathrm{short}}) - (\theta_{\mathrm{long}} + 1 - u + 2\theta_{\mathrm{short}})\bigr)\,du = \int f(u)(u-\theta_{\mathrm{short}})\,du$.
+\end{proof}
+
+\section{Twisted Cross Moment for General Conductors}\label{sec:twisted}
+
+We now analyze the twisted cross moment between $M_{\mathrm{short}}(\chi)$ (length $q^{\theta_{\mathrm{short}}}$) and $\overline{\epsilon_\chi}\psi_{\mathrm{up}}(\overline{\chi})$ (length $q^{\theta_3}$, primes $\ell \in (q^{\theta_{\mathrm{short}}+\eta}, q^{\theta_3-\eta}]$)---which by conjugation symmetry equals the twisted cross moment between $\overline{\epsilon_\chi}M_{\mathrm{short}}(\overline{\chi})$ and $\psi_{\mathrm{up}}(\chi)$:
+\[
+  \mathcal{M}_{\mathrm{tw}}^{(j)}(q) = \frac{2}{\varphi^*(q)} \sum_{\chi \in \mathcal{X}^*(q;j)} |L(\tfrac12,\chi)|^2 \, \epsilon_\chi \, M_{\mathrm{short}}(\chi) \overline{\psi_{\mathrm{up}}(\overline{\chi})}.
+\]
+Expanding $|L(\frac12,\chi)|^2 = 2\sum_{n_1,n_2} \frac{\chi(n_1)\overline{\chi}(n_2)}{\sqrt{n_1n_2}} V_j(n_1n_2/q)$ gives the character product $\epsilon_\chi \chi(n_1 s m) \overline{\chi}(n_2 \ell)$, where $m \le q^{\theta_{\mathrm{short}}}$ is the variable of $M_{\mathrm{short}}$.
+
+\subsection{Main term for general \texorpdfstring{$q$}{q} and both parities}
+
+\begin{proposition}[Twisted main term $\mathcal{G}_{23} = 2b_3$]\label{prop:twisted-main}
+For every $q \not\equiv 2 \pmod{4}$, both parities $j \in \{0,1\}$, and $0 < \theta_{\mathrm{short}} < \theta_3 < \frac12$, the contribution of the diagonal terms $n_1 = s = m = 1$ to $\mathcal{M}_{\mathrm{tw}}^{(j)}(q)$ is
+\[
+  2 P_{\mathrm{short}}(1) b_3 + O_\ep\!\left(q^{-\theta_{\mathrm{short}}/2 + \ep} + q^{\theta_3/2 - 1/4 + \ep}\right) + O(\eta).
+\]
+\end{proposition}
+
+\begin{proof}
+Since $P_{\mathrm{short}}(1) = 1$, $\mu(1) = 1$, and $Q[1;\ell] = 1$, the terms $n_1 = s = m = 1$ contribute
+\[
+  \mathcal{D}_j(q) = \frac{4}{\varphi^*(q)\log q} \sum_{\substack{q^{\theta_{\mathrm{short}}+\eta} < \ell \le q^{\theta_3-\eta} \\ \ell\text{ prime},\ (\ell,q)=1}} \frac{\log \ell}{\sqrt \ell}\, f\!\left(\frac{\log \ell}{\log q}\right) \sum_{\chi \in \mathcal{X}^*(q;j)} \epsilon_\chi \overline{\chi}(\ell) \sum_{(n_2,q)=1} \frac{\overline{\chi}(n_2)}{\sqrt{n_2}} V_j\!\left(\frac{n_2}{q}\right).
+\]
+Following~\cite[\S4]{DPC26} verbatim, Mellin inversion of $V_j(n_2/q)$ and the functional equation of $L(\frac12 + w, \overline{\chi})$ rewrite the inner $n_2$-sum as
+\[
+  \epsilon_\chi \sum_{(n_2,q)=1} \frac{\overline{\chi}(n_2)}{\sqrt{n_2}} V_j\!\left(\frac{n_2}{q}\right)
+  = \frac{1}{2\pi i} \int_{(1)} \frac{\Gamma(\frac{2j+1}{4} + \frac{w}{2})\Gamma(\frac{2j+1}{4} - \frac{w}{2})}{\Gamma(\frac{2j+1}{4})^2} L(\tfrac12 - w, \chi) \frac{dw}{w}.
+\]
+Shift the contour to $\Re w = -1$. The simple pole at $w = 0$ yields $L(\frac12, \chi)$. For $j = 1$ no other pole is crossed (the rightmost pole of $\Gamma(\frac34 + \frac{w}{2})$ is at $w = -\frac32$). For $j = 0$, the rightmost pole of $\Gamma(\frac14 + \frac{w}{2})$ at $w = -\frac12$ contributes a bounded multiple of $\frac{1}{\varphi^*(q)\log q}\sum_\ell \frac{\log\ell}{\sqrt\ell} f(\frac{\log\ell}{\log q}) \sum_{\chi \in \mathcal{X}^*(q;0)} L(1,\chi)\overline{\chi}(\ell)$; truncating $L(1,\chi) = \sum_{n \le q} \chi(n)/n + O(q^{-1/2}\log q)$ by P\'olya--Vinogradov and applying~\cite[Lemma~4.2]{DPC26} bounds this residue by $O_\ep(q^{-\theta_{\mathrm{short}}/2 + \ep})$ (the diagonal $n = \ell$ gives $\ell^{-3/2}$ and off-diagonal $n \neq \ell$ contributes $O_\ep(L^{-1/2} q^\ep)$). On $\Re w = -1$, expanding $L(\frac12 - w, \chi) = \sum_{n \ge 1} \chi(n) n^{-1/2+w}$ and applying~\cite[Lemma~4.2]{DPC26} gives:
+\begin{itemize}
+  \item diagonal $n = \ell$: $\ll \ell^{-3/2}$ per prime $\ell$, summing with $\ell^{-1/2}$ to $O(q^{-\theta_{\mathrm{short}}})$;
+  \item off-diagonal $n \neq \ell$: summing over $\ell \asymp L$ first, $\#\{\ell \asymp L : \ell \equiv \pm n \pmod d\} \ll 1 + L/d$, so
+  \[
+    \frac{1}{\varphi^*(q)} \sum_{d \mid q} \varphi(d) \sum_{n \ge 1} n^{-3/2} L^{-1/2}\!\left(1 + \frac{L}{d}\right) \ll_\ep q^\ep \left(L^{-1/2} + \frac{L^{1/2}}{q}\right) \ll q^{-\theta_{\mathrm{short}}/2 + \ep}.
+  \]
+\end{itemize}
+For the residue at $w = 0$, we evaluate $\frac{2}{\varphi^*(q)} \sum_{\chi \in \mathcal{X}^*(q;j)} L(\frac12,\chi)\overline{\chi}(\ell)$ via the single-$L$ approximate functional equation with smooth weight $U_j(x)$ truncated at $n \le q^{1/2+\ep}$ (as in~\cite[\S4]{DPC26}):
+\begin{itemize}
+  \item In the first sum, the diagonal $n = \ell$ contributes $\ell^{-1/2} U_j(\ell/\sqrt q) = \ell^{-1/2}(1 + O(q^{-\eta'}))$ since $\ell \le q^{\theta_3} \ll q^{1/2}$, while the off-diagonal $n \neq \ell$ summed over $\ell$ contributes $O_\ep(q^{\theta_3/2 - 1/4 + \ep})$.
+  \item In the dual sum, \cite[Lemma~4.1]{DPC26} gives $\bigl|\sum_{\chi \in \mathcal{X}^*(q;j)} \epsilon_\chi \overline{\chi}(n\ell)\bigr| \ll q^{1/2+\ep}$, so summing over $n \le q^{1/2+\ep}$ and $\ell \le q^{\theta_3}$ yields $O_\ep(\varphi^*(q)^{-1} q^{1/2+\ep} q^{1/4} q^{\theta_3/2}) = O_\ep(q^{\theta_3/2 - 1/4 + \ep})$.
+\end{itemize}
+Combining the diagonal $n = \ell$ with the outer factor $2$ (from $4/\varphi^*(q) = 2 \cdot (2/\varphi^*(q))$) gives $\frac{2}{\log q} \sum_{\ell} \frac{\log \ell}{\ell} f(\frac{\log\ell}{\log q}) + O(q^{-\eta'}) = 2 b_3 + O(\eta + (\log q)^{-1})$.
+\end{proof}
+
+\subsection{Mellin separation of \texorpdfstring{$Q[s;\ell]$}{Q[s;l]} and the general-modulus large-ratio lemma}
+
+For the remaining terms $n_1 s m > 1$, we decouple the weight $Q[s;\ell]\mathbf{1}_{s \le q^{\theta_3}/\ell}$ cleanly by exact Mellin inversion:
+\begin{equation}\label{eq:mellin-Q}
+  Q[s;\ell]\,\mathbf{1}_{s \le q^{\theta_3}/\ell}
+  = \frac{1}{\log(q^{\theta_3}/\ell)} \cdot \frac{1}{2\pi i} \int_{(c)} \left(\frac{q^{\theta_3}}{\ell s}\right)^w \frac{dw}{w^2},
+  \qquad c = \frac{1}{\log q}.
+\end{equation}
+Truncating the vertical contour to $|t| \le q^{10}$ incurs an error $O(q^{-5})$, since $\int_{|t|>T} |c+it|^{-2}\,dt \ll T^{-1}$. Because $\ell \le q^{\theta_3-\eta}$, we have $\log(q^{\theta_3}/\ell) \ge \eta \log q$, while $\int_{-\infty}^\infty |c + it|^{-2}\,dt = \pi \log q$; hence the $L^1$ norm of the Mellin weight in~\eqref{eq:mellin-Q} is $O(\eta^{-1})$ (incurring no $\log q$ loss at all). For each fixed $w = c + it$, the factors $\ell^{-w}$ and $s^{-w}$ have modulus $\le 1$ and separate completely into bounded coefficients $\alpha_\ell(w)$ and $\beta_s(w)$.
+
+After dyadic subdivision into $n_1 \asymp N_1$, $n_2 \asymp N_2$ ($N_1N_2 \le q^{1+\ep_1}$), $m \asymp M_{\mathrm{s}} \le q^{\theta_{\mathrm{short}}}$, $\ell \asymp L \in (q^{\theta_{\mathrm{short}}+\eta}, q^{\theta_3-\eta}]$, $s \asymp S$ ($LS =: M_3 \le q^{\theta_3}$), applying~\cite[Lemma~4.1]{DPC26} expresses each off-diagonal dyadic block (summed over coprime factorizations $q = q_1 q_2$ with $\mu^2(q_1) = 1$) as a sum over signs $\pm$ of
+\begin{equation}\label{eq:B-block-def}
+  \mathcal{B}_\pm^{\mathrm{sum}}(q) = \sum_{\substack{q_1 q_2 = q \\ (q_1,q_2)=1 \\ \mu^2(q_1)=1}} \mathcal{B}_\pm(q_1,q_2),
+\end{equation}
+where
+\begin{align*}
+  \mathcal{B}_\pm(q_1,q_2) &= \frac{\mu^2(q_1)\varphi(q_2)}{q^{3/2}(L S M_{\mathrm{s}} N_1 N_2)^{1/2}}
+  \sum_{\substack{\ell, s, m \\ (\ell s m, q)=1,\ (s,\ell)=1}} \alpha_\ell \beta_s \gamma_m \\
+  &\quad \times \sum_{\substack{n_1, n_2 \\ (n_1n_2,q)=1,\ n_1sm > 1}} V_j\!\left(\frac{n_1n_2}{q}\right)
+  W_1\!\left(\frac{n_1}{N_1}\right) W_2\!\left(\frac{n_2}{N_2}\right)
+  \e\!\left(\pm \frac{n_2 \ell\,\overline{n_1 s m q_1}}{q_2}\right),
+\end{align*}
+with $|\alpha_\ell|, |\beta_s|, |\gamma_m| \ll q^{\ep_1}$ and $W_1, W_2$ smooth of compact support in $(0,\infty)$.
+
+\begin{lemma}[General-modulus large-ratio bound with $\ell$ in the numerator]\label{lem:large-ratio}
+Fix $\sigma > 0$ and assume $0 < \theta_{\mathrm{short}} < \theta_3 < \frac23$ with $M_3 M_{\mathrm{s}} \le q^{1-\eta_1}$ and $N_1 N_2 \le q^{1+\ep_1}$. Whenever
+\[
+  \frac{N_2}{N_1} \ge q^\sigma \frac{M_3 M_{\mathrm{s}}}{q},
+\]
+we have
+\[
+  \mathcal{B}_\pm^{\mathrm{sum}}(q) \ll_{\ep_1} q^{\ep_1} \left(\frac{M_3 M_{\mathrm{s}} N_1}{q N_2}\right)^{1/2} + q^{-\theta_{\mathrm{short}}/2 + \ep_1} + q^{\frac32 \theta_3 - 1 + \ep_1}.
+\]
+In particular, $\mathcal{B}_\pm^{\mathrm{sum}}(q) \ll q^{-\eta'}$ for some $\eta' > 0$ whenever $\theta_3 < \frac23$.
+\end{lemma}
+
+\begin{proof}
+Rather than estimating individual factorizations $(q_1,q_2)$, revert~\eqref{eq:B-block-def} via~\cite[Lemma~4.1]{DPC26} to the primitive character sum $\frac{1}{\varphi^*(q)\sqrt q} \sum_{\chi \in \mathcal{X}^*(q;j)} \tau_\chi \chi(n_1 s m)\overline{\chi}(n_2 \ell)$ (with $n_1 s m > 1$). For each primitive $\chi \pmod q$, Poisson summation in $n_2$ gives
+\[
+  \sum_{n_2} \overline{\chi}(n_2) W_2\!\left(\frac{n_2}{N_2}\right) V_j\!\left(\frac{n_1 n_2}{q}\right)
+  = \frac{\tau_{\overline{\chi}} N_2}{q} \sum_{k \neq 0} \chi(k) \widehat{W}_{2,n_1}\!\left(\frac{k N_2}{q}\right),
+\]
+where $\widehat{W}_{2,n_1}(y) = \int_\R W_2(u) V_j(n_1 N_2 u/q)\e(-yu)\,du$ decays rapidly for $|k| \gg q^{1+\ep_1}/N_2$, and $k = 0$ vanishes by primitivity of $\chi$. Since $\tau_\chi \tau_{\overline{\chi}} = (-1)^j q$, the Gauss sums cancel completely, leaving an outer prefactor $\frac{\sqrt{N_2}}{\varphi^*(q)\sqrt{q L S M_{\mathrm{s}} N_1}}$ multiplying
+\[
+  \sum_{\chi \in \mathcal{X}^*(q;j)} \sum_{0 < |k| \ll q^{1+\ep_1}/N_2} \sum_{\ell, s, m, n_1} \alpha_\ell \beta_s \gamma_m W_1\!\left(\frac{n_1}{N_1}\right) \widehat{W}_{2,n_1}\!\left(\frac{kN_2}{q}\right) \chi(k n_1 s m)\overline{\chi}(\ell).
+\]
+Apply primitive orthogonality~\cite[Lemma~4.2]{DPC26} to obtain congruences $k n_1 s m \equiv \pm \ell \pmod d$ ($d \mid q$, weight $\varphi(d)$).
+
+\emph{Exact equality $k n_1 s m = \pm \ell$.} Since $n_1 s m > 1$, $\ell$ is prime, $(s, \ell) = 1$, and $m \le q^{\theta_{\mathrm{short}}} < \ell$, neither $s$ nor $m$ can be divisible by $\ell$. Thus the sole solution is $s = m = 1$, $n_1 = \ell$, and $|k| = 1$. Then $N_1 \asymp L$, whence $N_2 \ll q^{1+\ep_1}/L$, and its total contribution is
+\[
+  \ll q^{\ep_1} \frac{\sqrt{N_2}}{\sqrt{q L^2}} \cdot L = q^{\ep_1}\sqrt{\frac{N_2}{q}} \ll q^{\ep_1} L^{-1/2} \le q^{-\theta_{\mathrm{short}}/2 + \ep_1}.
+\]
+
+\emph{Off-diagonal congruences $k n_1 s m \mp \ell = rd$ with $r \neq 0$.} Dropping $(s,\ell) = 1$ after taking absolute values, $|k| \ll q^{1+\ep_1}/N_2$ implies
+\[
+  1 \le |r| \ll \frac{q^{1+\ep_1} N_1 S M_{\mathrm{s}}}{d N_2} + \frac{L}{d}.
+\]
+For each nonzero $r$ and prime $\ell \asymp L$, the nonzero integer $rd \pm \ell$ determines $(k, n_1, s, m)$ up to $O_{\ep_1}(q^{\ep_1})$ divisor factorizations. Multiplying by $\frac{\varphi(d)}{\varphi^*(q)} \frac{\sqrt{N_2}}{\sqrt{q L S M_{\mathrm{s}} N_1}}$ and summing over $L$ primes $\ell$ and $d \mid q$ yields two terms:
+\begin{itemize}
+  \item From $R_1 = q^{1+\ep_1} N_1 S M_{\mathrm{s}} / (d N_2)$:
+  \[
+    \ll q^{\ep_1} \sum_{d \mid q} \frac{\varphi(d)}{d} \frac{q}{\varphi^*(q)} \left(\frac{L S M_{\mathrm{s}} N_1}{q N_2}\right)^{1/2} \ll q^{\ep_1} \left(\frac{M_3 M_{\mathrm{s}} N_1}{q N_2}\right)^{1/2}.
+  \]
+  \item From $R_2 = L/d$ (nonempty only when $d \le L$): using $\varphi(d)/d \le 1$, $\varphi^*(q) \gg q^{1-\ep_1}$, $N_2 \le q^{1+\ep_1}/N_1$, and $S M_{\mathrm{s}} \ge 1$,
+  \[
+    \ll q^{\ep_1} \sum_{d \mid q} \frac{N_2^{1/2} L^{3/2}}{q^{3/2} (N_1 S M_{\mathrm{s}})^{1/2}} \ll q^{\ep_1} \frac{L^{3/2}}{q N_1} \le q^{\frac32\theta_3 - 1 + \ep_1}.
+  \]
+\end{itemize}
+Summing both contributions completes the proof.
+\end{proof}
+
+\subsection{Decoupling \texorpdfstring{$(s,\ell) = 1$}{(s,l)=1} in the complementary range}
+
+In the complementary range $\frac{N_2}{N_1} < q^\sigma \frac{M_3 M_{\mathrm{s}}}{q}$, we decouple the condition $(s,\ell) = 1$ via the exact identity
+\begin{equation}\label{eq:s-ell-split}
+  \mathbf{1}_{(s,\ell)=1} = 1 - \mathbf{1}_{\ell \mid s}.
+\end{equation}
+This splits each complementary block $\mathcal{B}_\pm(q_1, Q)$ (writing $Q = q_2$) into a primary sum $\mathcal{B}_\pm^{(0)}(q_1, Q)$ (with $(s,\ell) = 1$ removed) and a subtracted sum $\mathcal{B}_\pm^{(1)}(q_1, Q)$ (restricted to $\ell \mid s$, nonempty only when $L \le q^{\theta_3/2}$).
+
+In $\mathcal{B}_\pm^{(0)}(q_1, Q)$, the Mellin separation~\eqref{eq:mellin-Q} decouples $\alpha_\ell(w)$ and $\beta_s(w)$ completely. Performing Möbius inversion $\mathbf{1}_{(n_1,q_1)=1} = \sum_{d_0 \mid (n_1,q_1)} \mu(d_0)$ ($n_1 = d_0 n$) and Poisson summation in $n$ modulo $Q$ via~\cite[Lemma~4.6]{DPC26} produces the complete Kloosterman sum
+\[
+  S\!\left(\pm k n_2 \ell\,\overline{d_0 s q_1}, \, \overline{m}; \, Q\right)
+  = Q^{1/2}\,\Kl\!\left(c u \bar v; \, Q\right),
+  \qquad c = \pm\overline{d_0 q_1},
+\]
+with grouped row and column variables
+\begin{equation}\label{eq:uv-primary}
+  u = k n_2 \ell \quad \text{of length } U \asymp K N_2 L \ll d_0 Q q^{-1 + z_3 + \lambda + \sigma},
+  \qquad
+  v = s m \quad \text{of length } V \asymp S M_{\mathrm{s}} \ll q^{z_3 - \lambda},
+\end{equation}
+where $z_3 = \theta_3 + \theta_{\mathrm{short}}$, $L = q^\lambda$ ($\theta_{\mathrm{short}} < \lambda \le \theta_3$), and $K \ll d_0 Q q^{\ep_1}/N_1$. Notice that $U V = K N_2 M_3 M_{\mathrm{s}}$ is independent of $\lambda$, and the grouped coefficient norms satisfy $\|a\|_2 \ll q^{\ep_1} U^{1/2}$ and $\|b\|_2 \ll q^{\ep_1} V^{1/2}$ by the divisor bound (note that $F_{d_0}^{(j)}(k)$ depends on $k$ and $n_2$, both inside $u$).
+
+In $\mathcal{B}_\pm^{(1)}(q_1, Q)$ (where $s = \ell s'$, $s' \le q^{\theta_3}/\ell^2$, $S' = S/L$), the factor $\ell$ cancels identically from the phase:
+\[
+  \e\!\left(\pm \frac{n_2 \ell\,\overline{n_1 (\ell s') m q_1}}{Q}\right) = \e\!\left(\pm \frac{n_2\,\overline{n_1 s' m q_1}}{Q}\right).
+\]
+Moreover, in the complementary range, $n_1 = s' = m = 1$ would force $N_2 < q^\sigma M_3 M_{\mathrm{s}}/q = q^\sigma L^2/q \le q^{\theta_3 - 1 + \sigma} < 1$, which is vacuous. Factoring out $\frac{1}{L}$ from $(L S M_{\mathrm{s}} N_1 N_2)^{-1/2} = L^{-1}(S' M_{\mathrm{s}} N_1 N_2)^{-1/2}$ gives $\sum_{\ell \asymp L} L^{-1} \ll 1$, and Poisson summation in $n_1$ modulo $Q$ yields $Q^{1/2}\Kl(c u' \overline{v'}; Q)$ with
+\begin{equation}\label{eq:uv-sub}
+  u' = k n_2 \quad \text{of length } U' = U/L \ll d_0 Q q^{-1 + z_3 + \sigma},
+  \qquad
+  v' = s' m \quad \text{of length } V' = V/L \ll q^{z_3 - 2\lambda}.
+\end{equation}
+Since $U' < U$ and $V' < V$, every operator bound (complete, factorable, and short-column $p^2$) is strictly stronger on $\mathcal{B}_\pm^{(1)}(q_1,Q)$ than on $\mathcal{B}_\pm^{(0)}(q_1,Q)$ (and the $k=0$ and $Q=1$ contributions are $O(q^{\ep_1}(M_3 M_{\mathrm{s}})^{1/2}/q)$ in both parts).
+
+\section{Short-Column Schatten \texorpdfstring{$S^4$}{S4} Refinement and the Four-Case Lemma}\label{sec:core}
+
+\subsection{Short-column (\texorpdfstring{$V < p$}{V < p}) refinement of Durkan--Pearce-Crump's \texorpdfstring{$p^2$}{p2} operator bound}
+
+\begin{proposition}[Short-column local Schatten $S^4$ bound modulo $p^2$]\label{prop:short-col-s4}
+Let $p$ be an odd prime, let $1 \le H_1 < p$, and let $I_1$ be a cyclic interval modulo $p^2$ of length at most $C p H_1$ with $C$ fixed. Let $J \subset [1, V] \subset \Z/p^2\Z$ with $1 \le V < p$, and let $c_1, c_2$ be units modulo $p^2$. Define
+\[
+  X = \{x \bmod p^2 : (x,p)=1,\ c_1 x^2 \in I_1\},
+  \qquad
+  Y = \{y^{-1} \bmod p^2 : (y,p)=1,\ c_2 y^2 \in J\},
+\]
+and let $R(x,y) = \e(2xy/p^2)$ for $(x,y) \in X \times Y$. Then
+\begin{equation}\label{eq:short-col-s4}
+  \|R\|_{S^4}^4 \ll_{C,\ep} p^\ep V \left(p^2 H_1 + p^2 H_1^2 + p^{5/2} H_1^{3/2}\right).
+\end{equation}
+Consequently, for $Q = p^2 e$ with $(p,e) = 1$, $U \le Q/8$, $V < p/8$, and $H_1 = 1 + U/(ep)$, the matrix $T_Q(u,v) = \Kl(c u \bar v; Q)$ on $\mathcal{U} \times \mathcal{V}$ satisfies
+\begin{equation}\label{eq:short-col-crt}
+  \|T_Q\| \ll_\ep Q^\ep e^{1/2} V^{1/4} \left(p^2 H_1 + p^2 H_1^2 + p^{5/2} H_1^{3/2}\right)^{1/4}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $V < p$, distinct integers $v_1, v_2 \in J \subset [1, V]$ are distinct modulo $p$. Each $v \in J$ has at most two square roots modulo $p^2$, so $|Y| \le 2|J| \le 2V$. Moreover, if $y_1^{-1}, y_2^{-1} \in Y$ satisfy $y_1^{-1} \equiv y_2^{-1} \pmod p$, then $y_1 \equiv y_2 \pmod p$, whence $c_2 y_1^2 \equiv c_2 y_2^2 \pmod p$ in $J$, forcing $c_2 y_1^2 = c_2 y_2^2$ in $\Z$; by Hensel's lemma (since $2y_1$ is a unit modulo $p$), $y_1 \equiv y_2 \pmod{p^2}$. Thus every residue fibre of $Y$ modulo $p$ has cardinality at most~$1$:
+\[
+  \#\{y \in Y : y \equiv s \bmod p\} \le 1 \qquad \text{for all } s \bmod p.
+\]
+Insert this into the Schatten identity $\|R\|_{S^4}^4 = \sum_{d \bmod p^2} r_X(d) |\widehat{1_Y}(2d)|^2$ of~\cite[(9.26)]{DPC26}:
+\begin{itemize}
+  \item For $p \mid d$: using $r_X(d) \le |X| \ll_C p H_1$ and $\sum_{a \bmod p} |\widehat{1_Y}(2pa)|^2 = p \sum_{s \bmod p} \#\{y \in Y : y \equiv s \bmod p\}^2 \le p|Y| \le 2pV$, the contribution is $\ll_C p^2 H_1 V$.
+  \item For $p \nmid d$: applying Durkan--Pearce-Crump's short-root-difference bound~\cite[Lemma~9.3]{DPC26} ($r_X(d) \ll_{C,\ep} p^\ep(H_1^2 + p^{1/2} H_1^{3/2})$) together with Parseval $\sum_{d \bmod p^2} |\widehat{1_Y}(2d)|^2 = p^2 |Y| \le 2 p^2 V$ gives $\ll_{C,\ep} p^\ep V (p^2 H_1^2 + p^{5/2} H_1^{3/2})$.
+\end{itemize}
+Combining both ranges proves~\eqref{eq:short-col-s4}. The CRT operator bound~\eqref{eq:short-col-crt} follows identically to~\cite[Proposition~9.5]{DPC26} (note that $U \le Q/8$ guarantees $H_1 < p$).
+\end{proof}
+
+\begin{corollary}[Case~III exponents for $\mathcal{M}_{\mathrm{tw}}$]\label{cor:case3-exp}
+Let $0 < \delta \le \frac{1}{100}$ and $\theta_{\mathrm{short}} = \frac{1}{10} - \rho$, and suppose $\theta_3 \in (\frac{1}{10}, \frac{7}{20} - \delta)$ satisfies $2\theta_3 + \frac{1}{10} < \frac45 - 2\delta$. If $p = q^a \mid P(q)$ with $a \in [\frac25 - \delta, \frac12]$ (so $p^2 \Vert q$ and $p^2 \mid Q$ for every auxiliary modulus $Q = p^2 e$), then for sufficiently small $\rho, \sigma > 0$, every complementary dyadic block $\mathcal{B}_\pm^{(0)}(q_1, Q)$ and $\mathcal{B}_\pm^{(1)}(q_1, Q)$ satisfies $|\mathcal{B}_\pm(q_1, Q)| \ll q^{-\eta'}$ for some fixed $\eta' > 0$.
+\end{corollary}
+
+\begin{proof}
+Write $Q = q^t$ ($2a \le t \le 1$) and $d_0 = q^b$ ($0 \le b \le 1 - t$). By~\eqref{eq:uv-primary} and $b \le 1 - 2a$,
+\[
+  \log_q(U/Q) \le b + z_3 + \lambda - 1 + \sigma \le 2\theta_3 + \frac{1}{10} - 2a + \sigma \le 2\theta_3 + \frac{1}{10} - \frac45 + 2\delta + \sigma < 0,
+\]
+so $U \le Q/8$, and $\log_q(V/p) \le z_3 - \lambda - a \le \theta_3 - a < \frac{7}{20} - (\frac25 - \delta) < 0$, so $V < p/8$. Applying Proposition~\ref{prop:short-col-s4} in~\cite[Proposition~9.6]{DPC26} gives prefactor exponent $\mathrm{pref} = \frac32 t - a - \frac32 - \frac12 b$ and $v = z_3 - \lambda$. Setting $h_1 = \max(0, b + z_3 + \lambda + a - 1)$, the exponents of the three terms in~\eqref{eq:short-col-crt} are:
+\begin{itemize}
+  \item Large-row regime ($h_1 = b + z_3 + \lambda + a - 1$):
+  \[
+    \frac32 t - \frac14 a - \frac14 b + \frac12 z_3 - \frac74, \qquad
+    \frac32 t + \frac14 \lambda + \frac34 z_3 - 2, \qquad
+    \frac32 t - \frac18 b + \frac18 \lambda + \frac58 z_3 - \frac{15}{8}.
+  \]
+  \item Small-row regime ($h_1 = 0$):
+  \[
+    \frac32 t - \frac12 a - \frac12 b - \frac14 \lambda + \frac14 z_3 - \frac32, \qquad
+    \frac32 t - \frac38 a - \frac12 b - \frac14 \lambda + \frac14 z_3 - \frac32.
+  \]
+\end{itemize}
+All five expressions are strictly negative for all $a \in [\frac25 - \delta, \frac12]$, $2a \le t \le 1$, $0 \le b \le 1 - t$, and $\lambda \in [\frac{1}{10}, \theta_3]$ whenever $2\theta_3 + \frac{1}{10} < \frac45 - 2\delta$ (formally verified in Lean~4 as \texttt{case\_III\_short\_column\_exponents}). By~\eqref{eq:uv-sub}, $\mathcal{B}_\pm^{(1)}(q_1,Q)$ has strictly smaller $U'$ and $V'$, hence strictly smaller exponents.
+\end{proof}
+
+\subsection{The Exhaustive Four-Case Powerful-Part Decomposition Lemma}
+
+\begin{lemma}[Exhaustive four-case partition of $P(q)$]\label{lem:four-case}
+Fix $0 < \delta \le \frac{1}{100}$ and let $q \ge 2$ be any integer with powerful part $P(q) = \prod_{p^\nu \Vert q,\ \nu \ge 2} p^\nu$. Then at least one of the following four conditions holds:
+\begin{enumerate}
+  \item[\textup{(I)}] $P(q) \le q^{3/5 - 4\delta}$;
+  \item[\textup{(II)}] there exists a divisor $s \mid P(q)$ with $q^{1/5 + \delta} \le s \le q^{2/5 - \delta}$;
+  \item[\textup{(III)}] there exists a prime $p \mid P(q)$ with $p > q^{2/5 - \delta}$ (necessarily $p^2 \Vert q$);
+  \item[\textup{(IV)}] there exists a prime $p_1 \mid P(q)$ satisfying $q^{1/5 - 2\delta} < p_1 < q^{1/5 + \delta}$ (and hence also $p_1^2 \mid P(q)$ with $q^{2/5 - 4\delta} < p_1^2 < q^{2/5 + 2\delta}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Suppose~(I), (II), and~(III) all fail. By failure of~(I), $P(q) > q^{3/5 - 4\delta} > q^{1/5 + \delta}$ (since $\delta \le \frac{1}{100}$). By failure of~(II) and~(III), every prime divisor $p \mid P(q)$ satisfies $p < q^{1/5 + \delta}$. Factor $P(q) = p_1 p_2 \cdots p_m$ into primes with multiplicity in non-increasing order $p_1 \ge p_2 \ge \dots \ge p_m$. Since $p_1 < q^{1/5 + \delta} < P(q)$, there is a unique index $r \in \{2,\dots,m\}$ with $s_{r-1} := p_1 \cdots p_{r-1} < q^{1/5 + \delta} \le s_r := s_{r-1} p_r$. By failure of~(II), $s_r > q^{2/5 - \delta}$, whence
+\[
+  p_1 \ge p_r = \frac{s_r}{s_{r-1}} > \frac{q^{2/5 - \delta}}{q^{1/5 + \delta}} = q^{1/5 - 2\delta},
+\]
+and $p_1 < q^{1/5 + \delta}$. Since $P(q)$ is powerful, $p_1^2 \mid P(q)$. (This argument is also formally certified in Lean~4 as \texttt{four\_case\_powerful\_partition}.)
+\end{proof}
+
+\subsection{Asymmetric two-piece cross-moment transfer in the operator regimes}
+
+Because~\cite[Proposition~9.8]{DPC26} is stated only for the choice $(\theta_1,\theta_2) = (\frac25 - \rho, \frac15 - \rho)$ (and the threshold function $f(w)$ appears in the remark following the proof of~\cite[Theorem~1]{DPC26}), we record explicitly how~\cite[Propositions~9.1, 9.5, 9.6 and Lemma~9.7]{DPC26} yield the two-piece cross moment $\mathcal{M}_{12}$ for arbitrary asymmetric pairs $(\theta_1,\theta_2)$ with the same sum $z = \theta_1 + \theta_2$.
+
+\begin{proposition}[Asymmetric two-piece transfer]\label{prop:asym-two-piece}
+Let $0 < \theta_1, \theta_2 < \frac12$ satisfy $2\theta_1 + \theta_2 < 1$, and set $z = \theta_1 + \theta_2$. Let $f(w) := \min\{1 - w, \frac{3-w}{4}, \frac{1+w}{2}\}$. For every sufficiently large admissible $q \not\equiv 2 \pmod{4}$ and each nonempty parity class $j \in \{0,1\}$, the two-piece twisted cross moment $\mathcal{M}_{12}^{(j)}(q)$ equals $2 P_1(1) P_2(1) + o(1)$ in each of the following regimes:
+\begin{enumerate}
+  \item[\textup{(a)}] $P(q)$ has a divisor $s = q^w$ such that $z < f(w) - \eta_0$ for a fixed $\eta_0 > 0$;
+  \item[\textup{(b)}] $P(q)$ has a prime divisor $p = q^a$ with $a > \frac25 + \rho$ and $z = \frac35 - 2\rho$ ($\rho > 0$ fixed).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $0 < \theta_1, \theta_2 < \frac12$ and $z < 1$, \cite[Proposition~4.4 and Lemma~4.5]{DPC26} treat the mixed diagonal $m_1 m_2 n_1 = 1$ (contributing $2P_1(1)P_2(1) + O(q^{-\eta})$) and the summed large-ratio range $N_2/N_1 \ge q^\sigma M_1 M_2 / q$. In the complementary range, $2\theta_1 + \theta_2 < 1$ ensures $X = M_1 N_2 / N_1 \ll q^{-1 + 2\theta_1 + \theta_2 + \sigma + o(1)} \le q^{-\eta_2}$ for sufficiently small $\sigma > 0$, so~\cite[Proposition~9.6]{DPC26} groups $u = k n_2$ ($U \ll d_0 Q q^{-1 + z + \sigma}$) and $v = m_1 m_2$ ($V \ll q^z$), whose ranges depend only on $z = \theta_1 + \theta_2$. In regime~(a), every auxiliary modulus $Q$ contains $s = q^w$; for $Q \le q^{1-\delta_Q}$ the complete operator bound~\cite[(9.30)]{DPC26} saves a power of $q$ (as in the proof of~\cite[Proposition~9.8]{DPC26}), and for $Q > q^{1-\delta_Q}$ the factorable bound~\cite[(9.31)]{DPC26} saves a power precisely when~\cite[(9.45)]{DPC26} holds, i.e.\ $z + w + \sigma < 1$, $4z + w + 2\sigma < 3$, and $2z < 1 + w$, all ensured by $z < f(w) - \eta_0$ for small $\sigma$. In regime~(b), $p^2 \mid Q$ for every $Q$, $U \le Q/8$ and $V \le p^2/8$ hold since $2a > \frac45 > z + \sigma$, and all six exponents of~\cite[Lemma~9.7]{DPC26} depend only on $(z, a, \sigma)$ and are strictly negative by~\cite[(9.39)--(9.40)]{DPC26}. The $k = 0$ and $Q = 1$ terms are $O(q^{z/2 - 1 + \ep})$ by~\cite[Proposition~4.7]{DPC26}.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:allq}--\ref{thm:hybrid}}\label{sec:proofs}
+
+\subsection{Proof of Theorem~\ref{thm:allq}}
+
+Fix $(\delta, \theta_3, \alpha) = (\frac{1}{200}, \frac{17}{50}, 0)$ for part~(i) and $(\frac{1}{400}, \frac{69}{200}, -\frac{1}{32})$ for part~(ii). Both satisfy $0 < \delta \le \frac{1}{100}$, $2\theta_3 + \frac{1}{10} < \frac45 - 2\delta$, and $\frac12 + \theta_3 < 1$. Let $q \not\equiv 2 \pmod{4}$ be sufficiently large, and apply Lemma~\ref{lem:four-case}:
+
+\emph{Case~(I): $P(q) \le q^{3/5 - 4\delta}$.} Apply Durkan--Pearce-Crump's two-piece moment estimate~\cite[Proposition~8.7]{DPC26} with $\gamma = \frac35 - 4\delta$ and $\theta_1 + \theta_2 = \frac{3 - \gamma}{4} - 2\rho = \frac35 + \delta - 2\rho$ (taking e.g.\ $\theta_1 = \frac25 - \delta - \rho$, $\theta_2 = \frac15 + 2\delta - \rho$, which satisfy $4\theta_1 + 6\theta_2 < 3$, $4\theta_1 + 4\theta_2 + \gamma < 3$, $2\theta_1 + \theta_2 < 1$). By~\cite[Corollary~4.10]{DPC26},
+\[
+  \kappa_j(q) \ge \frac{\frac35 + \delta}{\frac85 + \delta} - o(1) =
+  \begin{cases}
+    \frac{121}{321} - o(1) \approx 0.376947 & (\delta = \frac{1}{200}),\\[4pt]
+    \frac{241}{641} - o(1) \approx 0.375975 & (\delta = \frac{1}{400}),
+  \end{cases}
+\]
+strictly exceeding both target bounds in Theorem~\ref{thm:allq}.
+
+\emph{Case~(II): $\exists\, s \mid P(q)$ with $s = q^w$, $w \in [\frac15 + \delta, \frac25 - \delta]$.} The factorable threshold $f(w) = \min\{1-w, \frac{3-w}{4}, \frac{1+w}{2}\}$ satisfies $f(w) \ge \frac35 + \frac{\delta}{2}$ throughout $[\frac15 + \delta, \frac25 - \delta]$. Taking the two-piece mollifier with $\theta_1 = \frac25 - \frac{\delta}{2} - \rho$, $\theta_2 = \frac15 + \delta - \rho$ ($z = \frac35 + \frac{\delta}{2} - 2\rho$, $2\theta_1 + \theta_2 = 1 - 3\rho < 1$) and applying Proposition~\ref{prop:asym-two-piece}(a) with~\cite[Corollary~4.10]{DPC26} yields
+\[
+  \kappa_j(q) \ge \frac{\frac35 + \frac{\delta}{2}}{\frac85 + \frac{\delta}{2}} - o(1) =
+  \begin{cases}
+    \frac{241}{641} - o(1) \approx 0.375975 & (\delta = \frac{1}{200}),\\[4pt]
+    \frac{481}{1281} - o(1) \approx 0.375488 & (\delta = \frac{1}{400}),
+  \end{cases}
+\]
+again strictly exceeding both target bounds in Theorem~\ref{thm:allq}.
+
+\emph{Case~(III): $\exists\, p = q^a \mid P(q)$ with $a \in (\frac25 - \delta, \frac12]$.} Use the mirror orientation $M^{(B)}(\chi)$ in~\eqref{eq:MB} with extreme asymmetry $\theta_{\mathrm{short}} = \frac{1}{10} - \rho$, $\theta_{\mathrm{long}} = \frac12 - \rho$, and upper-band length $\theta_3$ ($\frac{17}{50}$ or $\frac{69}{200}$):
+\begin{itemize}
+  \item First moments and untwisted second moments ($\mathcal{G}_{11}, \mathcal{G}_{22}, \mathcal{G}_{13}, \mathcal{G}_{33}$) hold asymptotically by~\cite[Lemma~4.3]{DPC26} and Lemma~\ref{lem:bui-parity} (since $\theta_{\mathrm{long}} + \theta_3 \le 0.845 < 1$).
+  \item The twisted cross moment $\mathcal{M}_{12}$ has $z = \theta_{\mathrm{short}} + \theta_{\mathrm{long}} = \frac35 - 2\rho$ and $2\theta_{\mathrm{short}} + \theta_{\mathrm{long}} = \frac{7}{10} - 3\rho < 1$, so it holds asymptotically by Proposition~\ref{prop:asym-two-piece}: if $a \le \frac25 + \rho$ we apply part~(a) with $s_{12} = p$ (where $f(a) \ge \frac35 - \rho > z$), and if $a > \frac25 + \rho$ we apply part~(b).
+  \item The twisted cross moment $\mathcal{M}_{\mathrm{tw}}$ between $M_{\mathrm{short}}$ and $\overline{\epsilon_\chi}\psi_{\mathrm{up}}(\overline{\chi})$ has main term $2b_3 + o(1)$ by Proposition~\ref{prop:twisted-main}, large-ratio error $O(q^{-\eta'})$ by Lemma~\ref{lem:large-ratio}, and complementary-range error $O(q^{-\eta'})$ by Corollary~\ref{cor:case3-exp}.
+\end{itemize}
+Evaluating the exact $3 \times 3$ Gram matrix from Lemma~\ref{lem:gram-universal} (certified in Lean~4 by \texttt{thm11\_i\_certificate} and \texttt{thm11\_ii\_certificate}) and applying~\eqref{eq:CS} gives $\kappa_j(q) \ge \frac{743199}{1980064} - \ep$ for part~(i) and $\kappa_j(q) \ge \frac{1187024556659167399}{3161865267962841389} - \ep$ for part~(ii).
+
+\emph{Case~(IV): $\exists\, p_1 = q^{w_1} \mid P(q)$ with $w_1 \in (\frac15 - 2\delta, \frac15 + \delta)$ and $p_1^2 \mid P(q)$.} Use the same extreme-asymmetry three-piece mollifier $M^{(B)}(\chi)$ as in Case~(III), choosing independent divisors for the two twisted cross moments:
+\begin{itemize}
+  \item For $\mathcal{M}_{12}$, pick $s_{12} = p_1^2$ if $w_1 \le \frac15$ (so $2w_1 \in (\frac25 - 4\delta, \frac25]$ and $f(2w_1) = 1 - 2w_1 \ge \frac35$) and $s_{12} = p_1$ if $w_1 > \frac15$ (so $f(w_1) = \frac{1+w_1}{2} > \frac35$). In both subcases $\max(f(w_1), f(2w_1)) \ge \frac35 > z = \frac35 - 2\rho$, so Proposition~\ref{prop:asym-two-piece}(a) evaluates $\mathcal{M}_{12}$ asymptotically.
+  \item For $\mathcal{M}_{\mathrm{tw}}$, always pick $s_{13} = p_1 = q^{w_1}$! Every auxiliary modulus $Q = q_2$ contains $P(q)$, hence $s_{13} \mid Q$. For $Q \le q^{1-\delta_Q}$ ($\delta_Q = \rho/10$), the complete operator bound~\cite[(9.30)]{DPC26} with $(U,V)$ from~\eqref{eq:uv-primary} has exponents $\frac32(t-1) - \frac{b}{2} \le -\frac32\delta_Q$, $\frac32 t - 2 + \frac{z_3+\lambda}{2} \le \frac{2\theta_3+\theta_{\mathrm{short}}-1}{2} < 0$, $t - \frac32 + \frac{z_3-\lambda}{2} - \frac{b}{2} < 0$, and $t - 2 + z_3 < 0$. For $Q > q^{1-\delta_Q}$, we have $V \le q^{\theta_3} < Q$, and substituting~\eqref{eq:uv-primary} into the unswapped factorable bound~\cite[(9.31)]{DPC26} gives the three exponents (maximised at $t = 1, b = 0$):
+  \[
+    \frac{\lambda + w_1 + z_3 - 1}{2}, \qquad
+    \frac{w_1}{4} + z_3 - \frac34, \qquad
+    -\frac{\lambda}{2} - \frac{w_1}{4} + \frac{z_3}{2} - \frac14.
+  \]
+  All three are strictly negative throughout $w_1 \in [\frac15 - 2\delta, \frac15 + \delta]$ and $\lambda \in [\frac{1}{10}, \theta_3]$ since $2\theta_3 + \frac{1}{10} + w_1 \le 2\theta_3 + \frac{3}{10} + \delta < 1 - \delta$ (formally verified in Lean~4 as \texttt{case\_IV\_factorable\_exponents}). By~\eqref{eq:uv-sub}, $\mathcal{B}_\pm^{(1)}(q_1,Q)$ saves strictly more.
+\end{itemize}
+Evaluating the same Gram matrix as in Case~(III) completes the proof of Theorem~\ref{thm:allq} for all four cases. \qed
+
+\subsection{Proof of Theorem~\ref{thm:density-one}}
+
+For $P(q) \le q^{1/2}$, take the mirror orientation $M^{(A)}(\chi)$ in~\eqref{eq:MA} with $\theta_{\mathrm{long}} = \theta_3 = \frac38 - \rho$ and $\theta_{\mathrm{short}} = \frac14 - \rho$ (note $\theta_3/2 = \frac{3}{16} < \frac14 = \theta_{\mathrm{short}}$, so $(s,\ell) = 1$ holds automatically). In the complementary range of $\mathcal{M}_{\mathrm{tw}}$, Poisson summation in $n_1 = d_0 n$ modulo $q_2$ yields $S(\pm k n_2 \ell\,\overline{d_0 s q_1}, \overline{m}; q_2)$. Grouping the four-tuple $(k, n_2, \ell, s)$ into $h \equiv k n_2 \ell\,\overline{d_0 s q_1} \pmod{q_2}$, two tuples give the same $h$ iff $k n_2 \ell s' \equiv k' n_2' \ell' s \pmod{q_2}$; since $0 < |k n_2 \ell s'|, |k' n_2' \ell' s| \ll d_0 X q_2 q^{\ep_1}$ with $X = M_3 N_2 / N_1$, divisor counting yields the exact same multiplicity moments $\sum_h \nu_{d_0}(h) \ll X q_2 q^{\ep_1}$ and $\sum_h \nu_{d_0}(h)^{4/3} \ll X q_2(1+X)^{1/3} q^{\ep_1}$ as in~\cite[Proposition~4.7]{DPC26} (and~\cite[Proposition~4.2]{Arz26c}). Inserting Durkan--Pearce-Crump's fourth-moment bound~\cite[Proposition~8.6]{DPC26} ($A_{q_2}(2M_{\mathrm{s}}) \ll q^{\ep_1}(q_2^{5/2} M_{\mathrm{s}}^4 + q^{1/4} q_2^{5/2} M_{\mathrm{s}}^3 + q_2^3 M_{\mathrm{s}}^2)$) gives the exact exponent conditions of~\cite[Proposition~8.7]{DPC26} with $\gamma = \frac12$: $4\theta_3 + 6\theta_{\mathrm{short}} < 3$, $4\theta_3 + 4\theta_{\mathrm{short}} + \frac12 < 3$, and $2\theta_3 + \theta_{\mathrm{short}} < 1$, all satisfied with slack $\ge 6\rho$. Lemma~\ref{lem:bui-parity} ($\theta_{\mathrm{long}} + \theta_3 = \frac34 - 2\rho < 1$), Proposition~\ref{prop:twisted-main}, and Lemma~\ref{lem:large-ratio} close all remaining moments. The exact Gram matrix (\texttt{thm12\_certificate}) yields $\frac{82915}{215567} - \ep$ (linear) and $\frac{2393605}{6223013} - \ep$ (quadratic $\alpha = -\frac{2055}{477851}$). The $O_\ep(X^{3/4})$ bound follows from~\cite[Lemma~8.8]{DPC26}. \qed
+
+\subsection{Proof of Theorem~\ref{thm:two-fifths}}
+
+Suppose $P(q)$ has a divisor $s = q^w$ with $|w - \frac13| \le \eta$. Take $M^{(B)}(\chi)$ with extreme asymmetry $\theta_{\mathrm{short}} = \frac16 - \rho$, $\theta_{\mathrm{long}} = \frac12 - \rho$, and $\theta_3 = \frac14 - \rho$ (choosing $\eta = \sigma = \rho/2$). Then $z = \theta_{\mathrm{short}} + \theta_{\mathrm{long}} = \frac23 - 2\rho < f(w) - \rho$ and $2\theta_{\mathrm{short}} + \theta_{\mathrm{long}} = \frac56 - 3\rho < 1$, so $\mathcal{M}_{12}$ holds asymptotically by Proposition~\ref{prop:asym-two-piece}(a) (extending~\cite[Corollary~9.9]{DPC26} from $(\frac14,\frac{5}{12})$ to $(\frac16,\frac12)$). Untwisted moments hold by Lemma~\ref{lem:bui-parity} since $\theta_{\mathrm{long}} + \theta_3 = \frac34 - 2\rho < 1$. For $\mathcal{M}_{\mathrm{tw}}$, Proposition~\ref{prop:twisted-main} gives main term $2b_3 + o(1)$, Lemma~\ref{lem:large-ratio} treats the large-ratio range, and in the complementary range we apply~\cite[Proposition~9.1]{DPC26} with $s_{13} = s = q^w$: for $\lambda \in [\frac16, \frac14 - \rho]$ and $z_3 = \frac{5}{12} - 2\rho$, the three factorable exponents satisfy $\lambda + w + z_3 \le \frac14 - \rho + \frac13 + \frac{\rho}{2} + \frac{5}{12} - 2\rho = 1 - \frac{5}{2}\rho < 1$, $\frac{w}{4} + z_3 < \frac34$, and $-\frac{\lambda}{2} - \frac{w}{4} + \frac{z_3}{2} - \frac14 < 0$ (\texttt{thm13\_exponents\_third\_divisor}). Evaluating Lemma~\ref{lem:gram-universal} (\texttt{thm13\_certificate}) gives $\frac{123935}{309833} - \ep$ (linear) and $\frac{495767755631}{1239400949417} - \ep$ (quadratic $\alpha = -\frac{1}{400}$). \qed
+
+\subsection{Proof of Theorem~\ref{thm:hybrid}}
+
+For part~(i) ($q = mp^2$ with $m$ fixed), the quartic Kloosterman grouping $h \equiv k n_2 \ell\,\overline{d_0 s q_1} \pmod{q_2}$ of Theorem~\ref{thm:density-one} transfers~\cite[Theorem~6, Lemma~8.1, and Theorem~9]{DPC26} verbatim with $(\theta_{\mathrm{long}}, \theta_{\mathrm{short}}, \theta_3) = (\frac38 - \rho, \frac14 - \rho, \frac38 - \rho)$, yielding $\kappa_j(mp^2) \ge \frac{2393605}{6223013} - \ep$ outside the same exceptional set $\mathcal{E}$.
+
+For part~(ii) ($q = rp^2$ with $r \le p^a$, $0 \le a < 1$), take $M^{(A)}(\chi)$ with Durkan--Pearce-Crump's lengths $\theta_{\mathrm{long}} = \theta_3 = \frac12 - \frac{1}{4(2+a)} - \omega$ and $\theta_{\mathrm{short}} = \frac{1}{2(2+a)} - \omega$. Note that $\theta_3 - \theta_{\mathrm{short}} = \frac{2a+1}{4(2+a)} > 0$ for every $a \ge 0$, and $\theta_{\mathrm{long}} + \theta_3 = 1 - \frac{1}{2(2+a)} - 2\omega < 1$, so Lemma~\ref{lem:bui-parity} applies. Decoupling $(s,\ell) = 1$ via~\eqref{eq:s-ell-split} (which handles $\theta_3/2 > \theta_{\mathrm{short}}$ when $a > \frac12$) and grouping $h \equiv k n_2 \ell\,\overline{d_0 s q_1} \pmod{dp^2}$ transfers~\cite[Proposition~10.3]{DPC26} directly with the identical exponent inequalities, while the subtracted term $\ell \mid s$ has strictly smaller length $S' = S/L < S$. By Lemma~\ref{lem:gram-universal} (\texttt{universal\_schur\_residual\_pos}), the linear-weight Schur residual satisfies $r_3 = \frac{(\theta_3 - \theta_{\mathrm{short}})^4}{12(1 + \theta_{\mathrm{long}} + \theta_{\mathrm{short}})} > 0$, giving $\kappa_j(rp^2) \ge \frac{2a+5}{6a+13} + \frac{r_3^2}{S_3(a)} - \ep$ with $\Delta(a) := r_3^2/S_3(a) > 0$ strictly positive for every $0 \le a < 1$. At $a = \frac12$, $(\theta_{\mathrm{long}}, \theta_{\mathrm{short}}, \theta_3) = (\frac25, \frac15, \frac25)$, and \texttt{thm14\_hybrid\_certificate} certifies $\frac{667}{1778} = \frac38 + \frac{1}{7112}$. \qed
+
+\section{Computational and Formal Verification}\label{sec:verification}
+
+Two independent verification artifacts accompany this paper:
+\begin{enumerate}
+  \item \texttt{scripts/verify\_general\_moduli\_nonvanishing.py}: verifies all rational Gram matrices, optimal weights, and Schur complements in Theorems~\ref{thm:allq}--\ref{thm:hybrid} via exact SymPy arithmetic; computes the variational ceilings of Remark~\ref{rem:variational} via both $80$-node Gauss--Legendre quadrature and $48$-node FEM (agreeing to $< 1.1 \times 10^{-8}$); audits all Case~I--IV and Theorem~\ref{thm:two-fifths} exponent slacks plus $50{,}000$ adversarial trials of Lemma~\ref{lem:four-case} (zero failures); tests Proposition~\ref{prop:short-col-s4} directly on actual $p^2$ Kloosterman matrices ($p \in \{67, 101, 151\}$, $V < p$); and verifies composite-modulus primitive orthogonality for both parities ($q \in \{105, 121, 243, 360, 420\}$) and primorial Euler cancellation ($q = 30030$, $q = 223092870$).
+  \item \texttt{lean/GeneralModuliNonvanishing.lean}: compiles under Lean~4 with Mathlib with zero \texttt{sorry}, zero warnings, and standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), formally certifying the combinatorial and algebraic components of the proof: Lemma~\ref{lem:four-case} (\texttt{four\_case\_powerful\_partition}), all uniform exponent-slack inequalities for Cases~III--IV and Theorem~\ref{thm:two-fifths}, the universal Schur residual positivity, and the exact $3 \times 3$ rational Gram/Cauchy--Schwarz certificates for Theorems~\ref{thm:allq}--\ref{thm:hybrid}. The analytic moment estimates themselves are proved in Sections~\ref{sec:untwisted}--\ref{sec:proofs} on top of~\cite{Bui12,DPC26}.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Arz26c}
+L.~Arzeno,
+\emph{Breaking the $5/13$-barrier for non-vanishing of Dirichlet $L$-functions modulo a prime via a decoupled upper-band three-piece mollifier},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25547815}.
+
+\bibitem{BM92}
+R.~Balasubramanian and V.~Kumar Murty,
+\emph{Zeros of Dirichlet $L$-functions},
+Ann. Sci. \'Ecole Norm. Sup. (4) \textbf{25} (1992), no.~5, 567--615.
+
+\bibitem{Bui12}
+H.~M.~Bui,
+\emph{Non-vanishing of Dirichlet $L$-functions at the central point},
+Int. J. Number Theory \textbf{8} (2012), no.~8, 1855--1881.
+
+\bibitem{CM25}
+M.~\v{C}ech and K.~Matom\"aki,
+\emph{On optimality of mollifiers},
+arXiv:2501.12526v3 [math.NT], 2025.
+
+\bibitem{DPC26}
+B.~Durkan and A.~Pearce-Crump,
+\emph{Central non-vanishing of Dirichlet $L$-functions},
+arXiv:2609.06167v3 [math.NT], 2026.
+
+\bibitem{IS99}
+H.~Iwaniec and P.~Sarnak,
+\emph{Dirichlet $L$-functions at the central point},
+in \emph{Number Theory in Progress}, vol.~2 (Zakopane--Ko\'scielisko, 1997), de Gruyter, Berlin, 1999, pp.~941--952.
+
+\bibitem{KMN22}
+R.~Khan, D.~Mili\'cevi\'c, and H.~T.~Ngo,
+\emph{Nonvanishing of Dirichlet $L$-functions, II},
+Math. Z. \textbf{300} (2022), no.~2, 1603--1613.
+
+\bibitem{KN16}
+R.~Khan and H.~T.~Ngo,
+\emph{Nonvanishing of Dirichlet $L$-functions},
+Algebra Number Theory \textbf{10} (2016), no.~10, 2081--2091.
+
+\bibitem{Leu25}
+S.-K.~Leung,
+\emph{Non-vanishing of Dirichlet $L$-functions with smooth conductors},
+Ramanujan J. \textbf{66} (2025), article~69.
+
+\bibitem{MV00}
+P.~Michel and J.~VanderKam,
+\emph{Non-vanishing of high derivatives of Dirichlet $L$-functions at the central point},
+J. Number Theory \textbf{81} (2000), no.~1, 130--148.
+
+\bibitem{Pra19}
+K.~Pratt,
+\emph{Average non-vanishing of Dirichlet $L$-functions at the central point},
+Algebra Number Theory \textbf{13} (2019), no.~1, 227--249; erratum arXiv:1804.01445v2.
+
+\bibitem{QW25}
+X.~Qin and X.~Wu,
+\emph{Non-vanishing of Dirichlet $L$-functions at the central point},
+arXiv:2504.11916v2 [math.NT], 2025.
+
+\end{thebibliography}
+
+\end{document}
+
